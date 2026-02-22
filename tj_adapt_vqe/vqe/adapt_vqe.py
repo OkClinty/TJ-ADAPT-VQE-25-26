@@ -3,7 +3,6 @@ from enum import Enum
 from time import time
 
 import numpy as np
-import scipy.sparse as sp
 from qiskit.circuit import Gate, QuantumCircuit  # type: ignore
 from qiskit.quantum_info import Statevector  # type: ignore
 from qiskit.quantum_info.operators.linear_op import LinearOp  # type: ignore
@@ -12,7 +11,6 @@ from typing_extensions import Self, override
 
 from ..ansatz import Ansatz
 from ..observables import Observable, SparsePauliObservable
-from ..observables.measure import Measure
 from ..observables.qiskit_backend import QiskitBackend
 from ..optimizers import Optimizer
 from ..pools import Pool
