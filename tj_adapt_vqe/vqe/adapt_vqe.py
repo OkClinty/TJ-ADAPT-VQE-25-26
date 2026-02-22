@@ -1,10 +1,11 @@
 import json
 from enum import Enum
-
 from time import time
 
 import numpy as np
+import scipy.sparse as sp
 from qiskit.circuit import Gate, QuantumCircuit  # type: ignore
+from qiskit.quantum_info import Statevector
 from qiskit.quantum_info.operators.linear_op import LinearOp  # type: ignore
 from tqdm import tqdm  # type: ignore
 from typing_extensions import Self, override
@@ -18,8 +19,6 @@ from ..pools import Pool
 from ..utils.conversions import prepend_params
 from ..utils.molecules import Molecule
 from .vqe import VQE
-import scipy.sparse as sp
-from qiskit.quantum_info import Statevector
 
 
 class ADAPTConvergenceCriteria(str, Enum):
