@@ -21,6 +21,7 @@ from .vqe import VQE
 import scipy.sparse as sp
 from qiskit.quantum_info import Statevector
 
+
 class ADAPTConvergenceCriteria(str, Enum):
     """
     Inherits from `enum.Enum`. An enum representing the different convergence criteria for the ADAPT algorithm.
@@ -88,6 +89,7 @@ class ADAPTVQE(VQE):
         super().__init__(
             molecule, optimizer, starting_ansatz, observables, qiskit_backend
         )
+
         # self.commutators, self.commutator_op_counts = self._calculate_commutators()
 
         self.h_sparse = self.hamiltonian.operator.to_matrix(sparse=True)
@@ -126,7 +128,7 @@ class ADAPTVQE(VQE):
         """
         Overrides the VQE implementation of `_make_progress_description(...)` to create a progress bar with
         more information. Includes the implementation of `super()._make_progress_description(...)` in its output.
-    
+
         Args:
             self (Self): A reference to the current class instance.
 
@@ -148,7 +150,7 @@ class ADAPTVQE(VQE):
         could return an array of length 3 with 3 actual operators that get fused together in `pool.get_exp_op(...)`
         with gradients calculated seperately but only one qiskit circuit.
 
-        
+
         Args:
             self (Self): A reference to the current class instance.
 
@@ -198,7 +200,9 @@ class ADAPTVQE(VQE):
         if len(self.pool) == 1:
             return 1.0, 0
 
-        psi = Statevector(self.transpiled_circuit.assign_parameters(self.param_vals)).data
+        psi = Statevector(
+            self.transpiled_circuit.assign_parameters(self.param_vals)
+        ).data
         phi = self.h_sparse @ psi
 
         grads = []
@@ -209,12 +213,12 @@ class ADAPTVQE(VQE):
                 a_psi = op_mat @ psi
                 grad = 2.0 * np.real(np.vdot(phi, a_psi))
                 total_op_grad += abs(grad)
-            
+
             grads.append(total_op_grad)
 
         idx = np.argmax(grads).item()
         return grads[idx], idx
-        
+
     def _is_converged(self: Self) -> bool:
         """
         Checks whether the ADAPT-VQE algorithm is converged. Utilizes information that has been logged
@@ -320,7 +324,7 @@ class ADAPTVQE(VQE):
             super().run()
             vqe_end = time()
             self.vqe_times.append(vqe_end - vqe_start)
-            
+
             self.optimizer.reset()
 
             # seperately log the energy after each adapt iteration
