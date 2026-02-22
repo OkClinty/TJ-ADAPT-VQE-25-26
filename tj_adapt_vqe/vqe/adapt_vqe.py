@@ -72,10 +72,10 @@ class ADAPTVQE(VQE):
             conv_threshold (float, optional): The threshold that the criteria uses to determine ADAPT convergence. Defaults to 0.01.
         """
 
-        self.vqe_times = []
-        self.gradient_times = []
-        self.energy_eval_times = []
-        self.total_start_time = None
+        float: self.vqe_times = []
+        float: self.gradient_times = []
+        float: self.energy_eval_times = []
+        float: self.total_start_time = 0.0
 
         self.adapt_vqe_it = 0
 
