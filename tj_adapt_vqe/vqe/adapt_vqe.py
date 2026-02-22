@@ -1,6 +1,8 @@
 import json
 from enum import Enum
 
+from time import time
+
 import numpy as np
 from qiskit.circuit import Gate, QuantumCircuit  # type: ignore
 from qiskit.quantum_info.operators.linear_op import LinearOp  # type: ignore
@@ -16,7 +18,8 @@ from ..pools import Pool
 from ..utils.conversions import prepend_params
 from ..utils.molecules import Molecule
 from .vqe import VQE
-
+import scipy.sparse as sp
+from qiskit.quantum_info import Statevector
 
 class ADAPTConvergenceCriteria(str, Enum):
     """
@@ -69,6 +72,11 @@ class ADAPTVQE(VQE):
             conv_threshold (float, optional): The threshold that the criteria uses to determine ADAPT convergence. Defaults to 0.01.
         """
 
+        self.vqe_times = []
+        self.gradient_times = []
+        self.energy_eval_times = []
+        self.total_start_time = None
+
         self.adapt_vqe_it = 0
 
         self.pool = pool
@@ -80,8 +88,15 @@ class ADAPTVQE(VQE):
         super().__init__(
             molecule, optimizer, starting_ansatz, observables, qiskit_backend
         )
+        # self.commutators, self.commutator_op_counts = self._calculate_commutators()
 
-        self.commutators, self.commutator_op_counts = self._calculate_commutators()
+        self.h_sparse = self.hamiltonian.operator.to_matrix(sparse=True)
+        self.pool_matrices = []
+        for i in range(len(self.pool)):
+            ops = self.pool.get_op(i)
+            if not isinstance(ops, list):
+                ops = [ops]
+            self.pool_matrices.append([op.to_matrix(sparse=True) for op in ops])
 
         self.logger.add_config_option("pool", json.dumps(self.pool.to_config()))
         self.logger.add_config_option(
@@ -111,7 +126,7 @@ class ADAPTVQE(VQE):
         """
         Overrides the VQE implementation of `_make_progress_description(...)` to create a progress bar with
         more information. Includes the implementation of `super()._make_progress_description(...)` in its output.
-
+    
         Args:
             self (Self): A reference to the current class instance.
 
@@ -133,7 +148,7 @@ class ADAPTVQE(VQE):
         could return an array of length 3 with 3 actual operators that get fused together in `pool.get_exp_op(...)`
         with gradients calculated seperately but only one qiskit circuit.
 
-
+        
         Args:
             self (Self): A reference to the current class instance.
 
@@ -181,31 +196,25 @@ class ADAPTVQE(VQE):
 
         # again pool only has one operator, so just return idx 0
         if len(self.pool) == 1:
-            return 1, 0
+            return 1.0, 0
 
-        m = Measure(
-            self.transpiled_circuit,
-            self.param_vals,
-            self.commutators,
-            qiskit_backend=self.qiskit_backend,
-        )
+        psi = Statevector(self.transpiled_circuit.assign_parameters(self.param_vals)).data
+        phi = self.h_sparse @ psi
 
         grads = []
 
-        i = 0
-        for n in self.commutator_op_counts:
-            com_grads = []
-            for com_idx in range(i, i + n):
-                com_grads.append(abs(m.evs[self.commutators[com_idx]]))
-
-            grads.append(np.sum(com_grads).item())
-
-            i += n
+        for ops in self.pool_matrices:
+            total_op_grad = 0
+            for op_mat in ops:
+                a_psi = op_mat @ psi
+                grad = 2.0 * np.real(np.vdot(phi, a_psi))
+                total_op_grad += abs(grad)
+            
+            grads.append(total_op_grad)
 
         idx = np.argmax(grads).item()
-
         return grads[idx], idx
-
+        
     def _is_converged(self: Self) -> bool:
         """
         Checks whether the ADAPT-VQE algorithm is converged. Utilizes information that has been logged
@@ -282,7 +291,13 @@ class ADAPTVQE(VQE):
             created_pbar = False
 
         while self.max_adapt_iter == -1 or self.adapt_vqe_it < self.max_adapt_iter:
+            if self.adapt_vqe_it == 0:
+                self.total_start_time = time()
+
+            grad_start = time()
             max_grad, max_idx = self._find_best_operator()
+            grad_end = time()
+            self.gradient_times.append(grad_end - grad_start)
 
             self.logger.add_logged_value("adapt_operator_idx", max_idx)
             self.logger.add_logged_value("adapt_operator_grad", max_grad)
@@ -301,7 +316,11 @@ class ADAPTVQE(VQE):
                 self.param_vals, np.zeros(len(new_op.parameters))
             )
 
+            vqe_start = time()
             super().run()
+            vqe_end = time()
+            self.vqe_times.append(vqe_end - vqe_start)
+            
             self.optimizer.reset()
 
             # seperately log the energy after each adapt iteration
