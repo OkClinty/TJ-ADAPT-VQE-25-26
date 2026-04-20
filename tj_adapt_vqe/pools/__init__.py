@@ -6,6 +6,7 @@ from .individual_tups import IndividualTUPSPool
 from .multi_tups import MultiTUPSPool
 from .pool import Pool
 from .qeb import QEBPool
+from .qubit_adapt import QubitAdaptPool
 from .unres_individual_tups import UnresIndividualTUPSPool
 from .unrestricted_tups import UnrestrictedTUPSPool
 
@@ -20,4 +21,5 @@ __all__ = [
     "Pool",
     "GSDPool",
     "QEBPool",
+    "QubitAdaptPool",
 ]
