@@ -23,9 +23,9 @@ class RandomADAPT(NoVaADAPT):
         ITER = len(self.pool) * 3
         for iter in range(ITER):
             idx = np.random.randint(len(self.pool))
-            start = sum(self.commutator_op_counts[:idx])
-            count = self.commutator_op_counts[idx]
-            coms = self.commutators[start : start + count]
+            start = sum(self.commutator_op_counts[:idx])  # type: ignore
+            count = self.commutator_op_counts[idx]  # type: ignore
+            coms = self.commutators[start : start + count]  # type: ignore
 
             m = Measure(
                 self.transpiled_circuit,
