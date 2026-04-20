@@ -1,5 +1,3 @@
-from itertools import combinations
-
 from openfermion import QubitOperator
 from qiskit.quantum_info.operators.linear_op import LinearOp  # type: ignore
 from typing_extensions import Self, override
@@ -50,16 +48,26 @@ class QubitAdaptPool(Pool):
         """
         operators = []
         labels = []
-        
+
         ops = []
         labs = []
         for i in range(self.n_qubits):
             for j in range(self.n_qubits):
                 if i != j:
-                    ops.append(openfermion_to_qiskit(1j * QubitOperator(f"X{i}") * QubitOperator(f"Y{j}"), self.n_qubits))
-                    ops.append(openfermion_to_qiskit(1j * QubitOperator(f"Y{i}") * QubitOperator(f"X{j}"), self.n_qubits))
+                    ops.append(
+                        openfermion_to_qiskit(
+                            1j * QubitOperator(f"X{i}") * QubitOperator(f"Y{j}"),
+                            self.n_qubits,
+                        )
+                    )
+                    ops.append(
+                        openfermion_to_qiskit(
+                            1j * QubitOperator(f"Y{i}") * QubitOperator(f"X{j}"),
+                            self.n_qubits,
+                        )
+                    )
                     labs.append("X" + str(i) + "Y" + str(j))
-                    labs.append("Y" + str(i) + "X" + str(j))   
+                    labs.append("Y" + str(i) + "X" + str(j))
         ops = [(op - op.conjugate().transpose()).simplify() for op in ops]
         operators += ops
         labels += labs
@@ -71,22 +79,166 @@ class QubitAdaptPool(Pool):
                 for v3 in range(self.n_qubits):
                     for v4 in range(self.n_qubits):
                         if len(set([v1, v2, v3, v4])) == 4:
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"Y{v1}") * QubitOperator(f"X{v2}") * QubitOperator(f"X{v3}") * QubitOperator(f"X{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"X{v1}") * QubitOperator(f"Y{v2}") * QubitOperator(f"X{v3}") * QubitOperator(f"X{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"X{v1}") * QubitOperator(f"X{v2}") * QubitOperator(f"Y{v3}") * QubitOperator(f"X{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"X{v1}") * QubitOperator(f"X{v2}") * QubitOperator(f"X{v3}") * QubitOperator(f"Y{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"X{v1}") * QubitOperator(f"Y{v2}") * QubitOperator(f"Y{v3}") * QubitOperator(f"Y{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"Y{v1}") * QubitOperator(f"X{v2}") * QubitOperator(f"Y{v3}") * QubitOperator(f"Y{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"Y{v1}") * QubitOperator(f"Y{v2}") * QubitOperator(f"X{v3}") * QubitOperator(f"Y{v4}"), self.n_qubits))
-                            ops.append(openfermion_to_qiskit(1j * QubitOperator(f"Y{v1}") * QubitOperator(f"Y{v2}") * QubitOperator(f"Y{v3}") * QubitOperator(f"X{v4}"), self.n_qubits))
-                            labs.append("Y" + str(v1) + "X" + str(v2) + "X" + str(v3) + "X" + str(v4))
-                            labs.append("X" + str(v1) + "Y" + str(v2) + "X" + str(v3) + "X" + str(v4))
-                            labs.append("X" + str(v1) + "X" + str(v2) + "Y" + str(v3) + "X" + str(v4))
-                            labs.append("X" + str(v1) + "X" + str(v2) + "X" + str(v3) + "Y" + str(v4))
-                            labs.append("X" + str(v1) + "Y" + str(v2) + "Y" + str(v3) + "Y" + str(v4))
-                            labs.append("Y" + str(v1) + "X" + str(v2) + "Y" + str(v3) + "Y" + str(v4))
-                            labs.append("Y" + str(v1) + "Y" + str(v2) + "X" + str(v3) + "Y" + str(v4))
-                            labs.append("Y" + str(v1) + "Y" + str(v2) + "Y" + str(v3) + "X" + str(v4))
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"Y{v1}")
+                                    * QubitOperator(f"X{v2}")
+                                    * QubitOperator(f"X{v3}")
+                                    * QubitOperator(f"X{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"X{v1}")
+                                    * QubitOperator(f"Y{v2}")
+                                    * QubitOperator(f"X{v3}")
+                                    * QubitOperator(f"X{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"X{v1}")
+                                    * QubitOperator(f"X{v2}")
+                                    * QubitOperator(f"Y{v3}")
+                                    * QubitOperator(f"X{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"X{v1}")
+                                    * QubitOperator(f"X{v2}")
+                                    * QubitOperator(f"X{v3}")
+                                    * QubitOperator(f"Y{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"X{v1}")
+                                    * QubitOperator(f"Y{v2}")
+                                    * QubitOperator(f"Y{v3}")
+                                    * QubitOperator(f"Y{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"Y{v1}")
+                                    * QubitOperator(f"X{v2}")
+                                    * QubitOperator(f"Y{v3}")
+                                    * QubitOperator(f"Y{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"Y{v1}")
+                                    * QubitOperator(f"Y{v2}")
+                                    * QubitOperator(f"X{v3}")
+                                    * QubitOperator(f"Y{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            ops.append(
+                                openfermion_to_qiskit(
+                                    1j
+                                    * QubitOperator(f"Y{v1}")
+                                    * QubitOperator(f"Y{v2}")
+                                    * QubitOperator(f"Y{v3}")
+                                    * QubitOperator(f"X{v4}"),
+                                    self.n_qubits,
+                                )
+                            )
+                            labs.append(
+                                "Y"
+                                + str(v1)
+                                + "X"
+                                + str(v2)
+                                + "X"
+                                + str(v3)
+                                + "X"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "X"
+                                + str(v1)
+                                + "Y"
+                                + str(v2)
+                                + "X"
+                                + str(v3)
+                                + "X"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "X"
+                                + str(v1)
+                                + "X"
+                                + str(v2)
+                                + "Y"
+                                + str(v3)
+                                + "X"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "X"
+                                + str(v1)
+                                + "X"
+                                + str(v2)
+                                + "X"
+                                + str(v3)
+                                + "Y"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "X"
+                                + str(v1)
+                                + "Y"
+                                + str(v2)
+                                + "Y"
+                                + str(v3)
+                                + "Y"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "Y"
+                                + str(v1)
+                                + "X"
+                                + str(v2)
+                                + "Y"
+                                + str(v3)
+                                + "Y"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "Y"
+                                + str(v1)
+                                + "Y"
+                                + str(v2)
+                                + "X"
+                                + str(v3)
+                                + "Y"
+                                + str(v4)
+                            )
+                            labs.append(
+                                "Y"
+                                + str(v1)
+                                + "Y"
+                                + str(v2)
+                                + "Y"
+                                + str(v3)
+                                + "X"
+                                + str(v4)
+                            )
         ops = [(op - op.conjugate().transpose()).simplify() for op in ops]
         operators += ops
         labels += labs
